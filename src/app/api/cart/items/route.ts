@@ -1,8 +1,8 @@
-import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/getCurrentUser";
-import { HttpError } from "@/lib/HttpError";
-import { handleError } from "@/lib/handleError";
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+import { getCurrentUser } from '@/lib/getCurrentUser';
+import { HttpError } from '@/lib/HttpError';
+import { handleError } from '@/lib/handleError';
 
 export async function POST(req: Request) {
   try {
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
       quantity < 1 ||
       quantity > 99
     )
-      throw new HttpError(400, "Invalid product or quantity");
+      throw new HttpError(400, 'Invalid product or quantity');
 
     //* Retrieve the product from the database "zero trust".
     // We only brought what we needed from the product.
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     });
 
     if (!product || !product.isActive || product.stock < 1)
-      throw new HttpError(404, "Product is no longer available");
+      throw new HttpError(404, 'Product is no longer available');
 
     //* Calculating the cumulative quantity.
     // Check if the product is already in the user's cart.
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     if (totalRequestedQty > product.stock)
       throw new HttpError(
         422,
-        "Stock limit exceeded. You already have ${currentQtyInCart} in cart. Only ${product.stock} available in stock.",
+        'Stock limit exceeded. You already have ${currentQtyInCart} in cart. Only ${product.stock} available in stock.',
       );
     // 422 Unprocessable Entity
 
@@ -81,11 +81,11 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json(
-      { message: "Added to cart successfully" },
+      { message: 'Added to cart successfully' },
       { status: 201 },
     );
   } catch (error) {
-    return handleError(error, "[ADD_TO_CART_ITEM_ERROR]");
+    return handleError(error, '[ADD_TO_CART_ITEM_ERROR]');
   }
 }
 
@@ -101,9 +101,9 @@ export async function PUT(req: Request) {
       quantity < 1 ||
       quantity > 99
     )
-      return new HttpError(400, "Invalid data");
+      throw new HttpError(400, 'Invalid data');
 
-    if (!user.cart) return new HttpError(404, "Cart not found");
+    if (!user.cart) throw new HttpError(404, 'Cart not found');
 
     //! Check the inventory before updating "Zero Trust".
     const product = await prisma.product.findUnique({
@@ -112,12 +112,12 @@ export async function PUT(req: Request) {
     });
 
     if (!product || !product.isActive)
-      return new HttpError(404, "Product unavailable");
+      throw new HttpError(404, 'Product unavailable');
 
     if (quantity > product.stock) {
-      return new HttpError(
+      throw new HttpError(
         422,
-        "Stock exceeded. Only ${product.stock} items available.",
+        'Stock exceeded. Only ${product.stock} items available.',
       );
     }
 
@@ -126,11 +126,11 @@ export async function PUT(req: Request) {
       data: { quantity: quantity },
     });
 
-    if (result.count === 0) return new HttpError(404, "Item not in cart");
+    if (result.count === 0) throw new HttpError(404, 'Item not in cart');
 
-    return NextResponse.json({ message: "Quantity updated" }, { status: 200 });
+    return NextResponse.json({ message: 'Quantity updated' }, { status: 200 });
   } catch (error) {
-    return handleError(error, "[UPDATE_CART_ITEM_ERROR]");
+    return handleError(error, '[UPDATE_CART_ITEM_ERROR]');
   }
 }
 
@@ -140,20 +140,20 @@ export async function DELETE(req: Request) {
 
     // In DELETE requests, it is technically better to send the ID via the URL Query (example: ?productId=123).
     const { searchParams } = new URL(req.url);
-    const productId = searchParams.get("productId");
+    const productId = searchParams.get('productId');
 
-    if (!productId) return new HttpError(404, "Product ID required");
+    if (!productId) throw new HttpError(404, 'Product ID required');
 
-    if (!user || !user.cart) return new HttpError(404, "Cart not found");
+    if (!user || !user.cart) throw new HttpError(404, 'Cart not found');
 
     const result = await prisma.cartItem.deleteMany({
       where: { cartId: user.cart.id, productId: productId },
     });
 
-    if (result.count === 0) return new HttpError(404, "Item not in cart");
+    if (result.count === 0) throw new HttpError(404, 'Item not in cart');
 
-    return NextResponse.json({ message: "Item removed" }, { status: 200 });
+    return NextResponse.json({ message: 'Item removed' }, { status: 200 });
   } catch (error) {
-    return handleError(error, "[DELETE_CART_ITEM_ERROR]");
+    return handleError(error, '[DELETE_CART_ITEM_ERROR]');
   }
 }

@@ -1,14 +1,15 @@
-import { auth } from "@clerk/nextjs/server";
-import { redirect } from "next/navigation";
-import Link from "next/link";
-import { UserButton } from "@clerk/nextjs";
+import { Suspense } from 'react';
+import { auth } from '@clerk/nextjs/server';
+import { redirect } from 'next/navigation';
+import Link from 'next/link';
+import { UserButton } from '@clerk/nextjs';
 import {
   LayoutDashboard,
   Package,
   ShoppingCart,
   Users,
   LogOut,
-} from "lucide-react";
+} from 'lucide-react';
 
 interface SidebarItem {
   name: string;
@@ -17,29 +18,25 @@ interface SidebarItem {
 }
 
 const sidebarItems: SidebarItem[] = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { name: "Products", href: "/admin/products", icon: Package },
-  { name: "Orders", href: "/admin/orders", icon: ShoppingCart },
-  { name: "Users", href: "/admin/users", icon: Users },
+  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+  { name: 'Products', href: '/admin/products', icon: Package },
+  { name: 'Orders', href: '/admin/orders', icon: ShoppingCart },
+  { name: 'Users', href: '/admin/users', icon: Users },
 ];
 
-export default async function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+async function AdminGuard({ children }: { children: React.ReactNode }) {
   const { sessionClaims } = await auth();
 
   const metadata = sessionClaims?.metadata as { role?: string } | undefined;
   const role = metadata?.role;
 
-  if (role !== "ADMIN") {
-    redirect("/");
+  if (role !== 'ADMIN') {
+    redirect('/');
   }
 
   return (
     <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
-      <aside className="fixed inset-y-0 left-0 z-50 w-64 border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 hidden md:block">
+      <aside className="fixed inset-y-0 left-0 z-50 hidden w-64 border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 md:block">
         <div className="flex h-16 items-center border-b border-slate-200 px-6 dark:border-slate-800">
           <span className="text-lg font-bold text-teal-700 dark:text-teal-400">
             Admin Panel
@@ -69,13 +66,13 @@ export default async function AdminLayout({
           <div className="ml-auto flex items-center gap-4">
             <Link
               href="/"
-              className="flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors"
+              className="flex items-center gap-2 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
             >
               <LogOut className="h-4 w-4" />
               <span>Back to Store</span>
             </Link>
 
-            <div className="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+            <div className="h-6 w-px bg-slate-200 dark:bg-slate-800" />
 
             <UserButton />
           </div>
@@ -84,5 +81,23 @@ export default async function AdminLayout({
         <div className="p-6">{children}</div>
       </main>
     </div>
+  );
+}
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500 dark:bg-slate-950 dark:text-slate-400">
+          Loading admin panel...
+        </div>
+      }
+    >
+      <AdminGuard>{children}</AdminGuard>
+    </Suspense>
   );
 }
