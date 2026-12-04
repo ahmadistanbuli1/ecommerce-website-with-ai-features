@@ -36,15 +36,13 @@ export default function CategorySection({
   return (
     <section className="pt-16 pb-8">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="border-b-4 border-teal-600 w-fit text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
-              Shop by Category
-            </h2>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Select a category to filter the featured products below.
-            </p>
-          </div>
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <h2 className="border-b-4 border-teal-600 w-fit mx-auto  text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
+            Shop by Category
+          </h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Select a category to filter the featured products below.
+          </p>
         </div>
 
         <motion.div

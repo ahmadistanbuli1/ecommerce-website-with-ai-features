@@ -31,7 +31,6 @@ export default function HeroSection() {
               <Sparkles className="h-3.5 w-3.5" />
               <span>AI-Powered Smart Shopping</span>
             </div>
-
             <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-5xl lg:text-6xl">
               Build Your Dream Setup{' '}
               <span className="bg-linear-to-r from-teal-600 to-teal-400 bg-clip-text text-transparent">
@@ -44,7 +43,6 @@ export default function HeroSection() {
               exact budget and goals, and get a tailored bundle of real in-stock
               products ready for your cart in seconds.
             </p>
-
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Button
                 size="lg"

@@ -1,4 +1,5 @@
-import Navbar from "@/components/navbar/Navbar";
+import Navbar from '@/components/navbar/Navbar';
+import Footer from '@/components/footer/Footer';
 
 export default function StoreLayout({
   children,
@@ -6,9 +7,10 @@ export default function StoreLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <Navbar />
-      {children}
-    </>
+      <main className="flex flex-1 flex-col">{children}</main>
+      <Footer />
+    </div>
   );
 }

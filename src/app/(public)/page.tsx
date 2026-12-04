@@ -1,6 +1,6 @@
-import HeroSection from "@/components/home/HeroSection";
-import AboutSection from "@/components/home/AboutSection";
-import ProductsSection from "@/components/home/ProductsSection";
+import HeroSection from '@/components/home/HeroSection';
+import AboutSection from '@/components/home/AboutSection';
+import ProductsSection from '@/components/home/ProductsSection';
 
 const HomePage = () => {
   return (
